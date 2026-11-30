@@ -88,6 +88,35 @@ class _CekSiagaPageState extends State<CekSiagaPage> {
       return;
     }
 
+    // Cek apakah analisis dengan kombinasi input yang sama persis sudah pernah ada di riwayat
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_riwayatPrefsKey);
+    if (raw != null && raw.isNotEmpty) {
+      final items = RiwayatItem.decodeList(raw);
+      final existingIndex = items.indexWhere((item) {
+        final sameLokasi = item.lokasi.toLowerCase() == _selectedLokasi!.toLowerCase();
+        final sameCuaca = item.cuaca.toLowerCase() == _selectedCuaca!.toLowerCase();
+        final envA = item.lingkungan.map((e) => e.trim().toLowerCase()).toSet();
+        final envB = _selectedLingkungan.map((e) => e.trim().toLowerCase()).toSet();
+        return sameLokasi && sameCuaca && envA.containsAll(envB) && envB.containsAll(envA);
+      });
+
+      if (existingIndex != -1) {
+        final existingItem = items[existingIndex];
+        if (!mounted) return;
+        setState(() {
+          _markdownResult = existingItem.hasilMarkdown;
+          _isLoading = false;
+          _isSaved = true;
+          _errorMessage = null;
+        });
+        _showSnackBar(
+          'Analisis untuk kondisi ini sudah ada di Riwayat. Membuka hasil tersimpan.',
+        );
+        return;
+      }
+    }
+
     setState(() {
       _isLoading = true;
       _errorMessage = null;
