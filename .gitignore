@@ -2,6 +2,9 @@
 *.class
 *.log
 *.pyc
+__pycache__/
+generate_pdf.py
+laporan.pdf
 *.swp
 .DS_Store
 .atom/
