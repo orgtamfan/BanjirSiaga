@@ -106,6 +106,8 @@ class _CekSiagaPageState extends State<CekSiagaPage> {
         _markdownResult = result;
         _isLoading = false;
       });
+      // Simpan otomatis ke riwayat lokal offline
+      await _simpanKeRiwayat(otomatis: true);
     } on GeminiException catch (e) {
       if (!mounted) return;
       setState(() {
@@ -121,8 +123,8 @@ class _CekSiagaPageState extends State<CekSiagaPage> {
     }
   }
 
-  Future<void> _simpanKeRiwayat() async {
-    if (_markdownResult == null || _isSaved) return;
+  Future<void> _simpanKeRiwayat({bool otomatis = false}) async {
+    if (_markdownResult == null || (_isSaved && !otomatis)) return;
 
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_riwayatPrefsKey);
@@ -145,7 +147,9 @@ class _CekSiagaPageState extends State<CekSiagaPage> {
     if (!mounted) return;
     setState(() => _isSaved = true);
     widget.onRiwayatSaved?.call();
-    _showSnackBar('Checklist berhasil disimpan ke Riwayat lokal.');
+    if (!otomatis) {
+      _showSnackBar('Checklist berhasil disimpan ke Riwayat lokal.');
+    }
   }
 
   Future<void> _bagikanChecklist() async {
